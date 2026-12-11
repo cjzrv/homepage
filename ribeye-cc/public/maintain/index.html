@@ -5,31 +5,69 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'">
   <meta name="author" content="Chun-Jie Zhuang">
   <meta property="og:site_name" content="Chun-Jie Zhuang">
-  <meta name="description" content="網站維護手冊，輸入維護密碼以閱讀操作說明。">
+  <meta name="description" content="網站的內容編輯、本機預覽、驗證、發布流程與歷史技術摘要。">
   <title>網站維護手冊</title>
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/maintain/reader.css">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <script type="module" src="/maintain/reader.js"></script>
 </head>
 <body>
   <main class="container" id="main" tabindex="-1">
     <a class="back-link" href="/">回首頁</a>
     <h1>網站維護手冊</h1>
-    <form id="unlock">
-      <label for="password">維護密碼</label>
-      <div class="controls">
-        <input type="password" id="password" required autocomplete="current-password">
-        <button type="submit">解鎖手冊</button>
-      </div>
-    </form>
-    <noscript>請啟用 JavaScript，以便在此裝置解密手冊。</noscript>
-    <p role="status" id="status"></p>
-    <button id="lock" type="button" hidden>重新鎖定</button>
-    <article id="manual" hidden></article>
+    <p>使用 Node.js 22 以上版本，從<a href="https://github.com/cjzrv/homepage">網站原始碼</a>的根目錄執行下列指令。</p>
+
+    <h2>本機預覽</h2>
+    <pre><code>npm --prefix ribeye-cc run dev</code></pre>
+    <p>開啟 <a href="http://127.0.0.1:4321/">http://127.0.0.1:4321/</a>。儲存修改後重新整理瀏覽器即可查看。按 <kbd>Ctrl</kbd> + <kbd>C</kbd> 結束預覽。</p>
+
+    <h2>編輯內容</h2>
+    <table>
+      <caption>常用檔案位置（相對於 <code>ribeye-cc/</code>）</caption>
+      <thead><tr><th scope="col">內容</th><th scope="col">檔案</th></tr></thead>
+      <tbody>
+        <tr><td>自介、學歷、技術能力與英語成績</td><td><code>src/data/profile.js</code></td></tr>
+        <tr><td>研究與作品簡介、帳號和展示連結</td><td><code>src/data/site.js</code></td></tr>
+        <tr><td>中英文研究與專案詳頁</td><td><code>src/content/zh-tw/</code>、<code>src/content/en/</code></td></tr>
+        <tr><td>首頁與履歷的段落順序</td><td><code>src/render.js</code></td></tr>
+        <tr><td>導覽、頁首頁尾與共用樣式</td><td><code>src/layout.js</code>、<code>src/styles/global.css</code></td></tr>
+        <tr><td>圖片與影片</td><td><code>public/images/</code>、<code>public/media/</code></td></tr>
+        <tr><td>本頁維護手冊</td><td><code>public/maintain/index.html</code></td></tr>
+      </tbody>
+    </table>
+    <p>首頁、專案列表與履歷共用 <code>audioProjects</code> 的雙語簡介。修改詳頁正文時，同步更新對應的中文與英文檔案。</p>
+
+    <h2>切換音聲作品的顯示狀態</h2>
+    <table>
+      <caption>本機預覽與正式站指令</caption>
+      <thead><tr><th scope="col">動作</th><th scope="col">指令</th></tr></thead>
+      <tbody>
+        <tr><td>本機隱藏</td><td><code>./ribeye-visibility hide</code></td></tr>
+        <tr><td>本機顯示</td><td><code>./ribeye-visibility show</code></td></tr>
+        <tr><td>隱藏並發布</td><td><code>./ribeye-visibility hide --publish</code></td></tr>
+        <tr><td>顯示並發布</td><td><code>./ribeye-visibility show --publish</code></td></tr>
+      </tbody>
+    </table>
+    <p>設定保存在 <code>ribeye-cc/portfolio-visibility.json</code>，套用到中英文頁面的作品、相關帳號、展示連結及列印履歷。使用 <code>--publish</code> 時，本機 <code>main</code> 上待推送的提交也會一併發布。</p>
+
+    <h2>驗證與發布</h2>
+    <ol>
+      <li>執行 <code>npm --prefix ribeye-cc run verify</code>，檢查建置、連結、中英文頁面與本機伺服器。</li>
+      <li>以 <code>git diff</code> 確認修改，提交要發布的檔案後，從 <code>main</code> 執行 <code>git push origin main</code>。</li>
+      <li>查看 <a href="https://github.com/cjzrv/homepage/actions/workflows/pages.yml">GitHub Pages 部署紀錄</a>。部署成功後開啟<a href="/">首頁</a>和<a href="/zh-tw/about/">履歷</a>核對。若瀏覽器顯示舊版，可按 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd> 重新載入。</li>
+    </ol>
+    <p>Pages 的部署來源為 GitHub Actions，發布目錄為 <code>ribeye-cc/dist/</code>。更換自訂網域時，需一併更新 DNS、Pages 網域和 HTTPS 設定、CNAME、robots.txt 內的 sitemap 位址，以及頁面的標準網址。</p>
+
+    <h2>歷史技術摘要</h2>
+    <ul>
+      <li>網站由 Astro 改為使用 Node.js 內建功能產生靜態 HTML，開發預覽與正式部署共用相同的建置流程。</li>
+      <li>繁體中文首頁使用根網址，<code>/zh-tw/</code> 保留為既有入口，英文首頁位於 <code>/en/</code>。語言切換連到對應內容。</li>
+      <li>研究頁以本機圖片和原生影片播放器呈現架構與案例。圖片附替代文字，履歷提供列印樣式。</li>
+      <li>linecover 將 C++ 幾何核心編譯成 WebAssembly，支援逐步播放、調整頂點與比較覆蓋路徑。修改 C++ 核心後，依<a href="https://github.com/cjzrv/homepage/tree/main/linecover">開發說明</a>重建展示，再執行全站驗證。</li>
+    </ul>
   </main>
 </body>
 </html>

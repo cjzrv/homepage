@@ -1,7 +1,5 @@
-.controls { display: flex; flex-wrap: wrap; gap: .6rem; margin: .4rem 0; }
-.controls input { max-width: 100%; padding: .3rem .5rem; font: inherit; }
-button { padding: .25rem .65rem; }
-#manual pre, #manual code { white-space: pre-wrap; overflow-wrap: anywhere; }
-#manual table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
-#manual th, #manual td { text-align: left; vertical-align: top; padding: .4rem; border-bottom: 1px solid #ccc; }
-#manual summary { cursor: pointer; padding: .25rem 0; }
+pre, code { white-space: pre-wrap; overflow-wrap: anywhere; }
+table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+caption { text-align: left; margin-bottom: .4rem; }
+th, td { text-align: left; vertical-align: top; padding: .4rem; border-bottom: 1px solid #ccc; }
+li + li { margin-top: .35rem; }

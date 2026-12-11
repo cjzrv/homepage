@@ -54,7 +54,7 @@ for (const [route,html] of pages) {
   }
   const scripts=tags(html,'script');
   const demo=route.endsWith('/projects/linecover/demo/');
-  const scriptSrc = demo ? '/demos/linecover/demo.js' : route.endsWith('/about/') ? '/print.js' : route === '/maintain/' ? '/maintain/reader.js' : null;
+  const scriptSrc = demo ? '/demos/linecover/demo.js' : route.endsWith('/about/') ? '/print.js' : null;
   assert.deepEqual(scripts.map(tag => attr(tag,'src')), scriptSrc ? [scriptSrc] : [], fail(route,'page-specific scripts'));
   if (demo) {
     assert.equal(attr(scripts[0],'type'),'module',fail(route,'demo module'));
@@ -84,13 +84,10 @@ for (const [route,html] of pages) {
   }
   const noindex=metadata.some(tag => attr(tag,'name')==='robots' && attr(tag,'content')?.includes('noindex'));
   if (route === '/maintain/') {
-    const envelope = JSON.parse(await readFile(path.join(root, 'maintain/manual.json'), 'utf8'));
-    assert.deepEqual(Object.keys(envelope).sort(), ['ciphertext', 'iv', 'salt']);
-    assert.equal(Buffer.from(envelope.iv, 'base64').length, 12);
-    assert.equal(Buffer.from(envelope.salt, 'base64').length, 16);
-    assert.ok(Buffer.from(envelope.ciphertext, 'base64').length > 16);
-    assert.match(html, /type="password"/);
-    assert.match(html, /<article id="manual" hidden><\/article>/);
+    assert.match(html, /<h2>本機預覽<\/h2>/);
+    assert.match(html, /<h2>歷史技術摘要<\/h2>/);
+    assert.doesNotMatch(html, /type="password"|private-reference|\/home\/ev\//);
+    assert.ok(!await isFile(path.join(root, 'maintain/manual.json')));
   }
   if (route==='/404.html' || route==='/maintain/') { assert.ok(noindex,fail(route,'must not be indexed')); continue; }
   assert.ok(!noindex,fail(route,'public content must be indexable'));
