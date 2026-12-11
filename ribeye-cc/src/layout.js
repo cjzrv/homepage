@@ -24,7 +24,7 @@ export function layout({ lang, title, description, current = 'home', route = '/'
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="${e(pageDescription)}">
   <meta name="author" content="${e(identity.name)}">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#254f57">
   ${noindex ? '<meta name="robots" content="noindex, follow">' : ''}
   <meta property="og:type" content="website">
   <meta property="og:title" content="${e(pageTitle)}">
@@ -45,24 +45,28 @@ export function layout({ lang, title, description, current = 'home', route = '/'
 </head>
 <body>
   ${link('#main', zh ? '跳到內容' : 'Skip to content', 'class="skip-link"')}
-  <header class="site-header container">
-    <div class="header-profile">
-    <div class="header-details">
-    <${nameTag} class="header-name">${link(localUrl('/', lang), zh ? identity.chineseName : identity.name)}</${nameTag}>
-    <p class="header-native" lang="${zh ? 'en' : 'zh-Hant'}">${e(zh ? identity.name : identity.chineseName)}</p>
-    <p class="header-affiliation">${e(zh ? '國立臺北科技大學 人工智慧科技碩士學位學程' : 'M.S. Program in Artificial Intelligence Technology, National Taipei University of Technology')}</p>
-    <p class="header-affiliation">${e(zh ? '曾隸屬：機器人視覺實驗室（Robot Vision Lab），2024–2026' : 'Former member of the Robot Vision Lab, 2024–2026')}</p>
-    <p class="header-contacts">${link(`mailto:${identity.email}`, identity.email)}${identity.github.map(item => link(item.href, `GitHub (${item.label})`)).join('')}</p>
-    </div>
-    ${portrait}
-    </div>
-    <nav class="plain-nav" aria-label="${zh ? '主要導覽' : 'Main navigation'}">
+  <div class="workspace site-window">
+    <header>
+      <div class="titlebar"><${nameTag} class="window-title">${link(localUrl('/', lang), zh ? identity.chineseName : identity.name)}</${nameTag}></div>
+      <nav class="toolbar" aria-label="${zh ? '主要導覽' : 'Main navigation'}">
       ${navigation.map(([key, label, href]) => link(localUrl(href, lang), label, !noindex && current === key ? 'aria-current="page"' : '')).join('\n      ')}
       ${link(alternateUrl(noindex ? '/' : route, lang), zh ? 'English' : '繁體中文', `class="nav-language" lang="${zh ? 'en' : 'zh-Hant'}" hreflang="${zh ? 'en' : 'zh-Hant-TW'}"`)}
-    </nav>
-  </header>
-  <main class="container" id="main" tabindex="-1">${content}</main>
-  <footer class="site-footer container"><div class="footer-inner"><span>© ${new Date().getFullYear()} ${e(identity.name)} · ${link(localUrl('/', lang), showAudioPortfolio ? 'ribeye.cc' : navigation[0][1])}</span></div></footer>
+      </nav>
+    </header>
+    <div class="site-panes">
+      <aside class="profile-panel" aria-label="${zh ? '個人資料' : 'Profile'}">
+        ${portrait}
+        <div class="profile-details">
+          <p class="header-native" lang="${zh ? 'en' : 'zh-Hant'}">${e(zh ? identity.name : identity.chineseName)}</p>
+          <p class="header-affiliation">${e(zh ? '國立臺北科技大學 人工智慧科技碩士學位學程' : 'M.S. Program in Artificial Intelligence Technology, National Taipei University of Technology')}</p>
+          <p class="header-affiliation">${e(zh ? '曾隸屬：機器人視覺實驗室（Robot Vision Lab），2024–2026' : 'Former member of the Robot Vision Lab, 2024–2026')}</p>
+          <p class="header-contacts">${link(`mailto:${identity.email}`, identity.email)}${identity.github.map(item => link(item.href, `GitHub (${item.label})`)).join('')}</p>
+        </div>
+      </aside>
+      <main class="document-pane" id="main" tabindex="-1">${content}</main>
+    </div>
+    <footer class="site-footer">© ${new Date().getFullYear()} ${e(identity.name)} · ${link(localUrl('/', lang), showAudioPortfolio ? 'ribeye.cc' : navigation[0][1])}</footer>
+  </div>
 </body>
 </html>\n`;
 }

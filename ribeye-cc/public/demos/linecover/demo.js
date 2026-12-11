@@ -128,6 +128,16 @@ function loadVertices(vertices,minimum,original,zigzag=$('zigzag').checked) {
 async function start() {
   try {
     const {default:createLinecover}=await import('./linecover.js');
+    // Register before GLFW so Tab navigates the page and shortcuts stay in the canvas.
+    window.addEventListener('keydown', event => {
+      if (event.key === 'Tab' || (document.activeElement !== canvas &&
+          ['Backspace', 'Space', 'ArrowLeft', 'ArrowRight', 'KeyR', 'KeyC', 'Escape'].includes(event.code))) {
+        event.stopImmediatePropagation();
+      }
+      if (document.activeElement === canvas && ['Space', 'ArrowLeft', 'ArrowRight'].includes(event.code)) {
+        event.preventDefault();
+      }
+    }, true);
     engine=await createLinecover({canvas,print:()=>{},printErr:text=>console.error(text),onAbort:()=>message(t('示範執行中斷，請重新整理頁面。','The demonstration stopped. Reload the page.'))});
     document.title=pageTitle;
     groups.forEach(group=>{group.disabled=false;});
@@ -202,11 +212,6 @@ async function start() {
         loadVertices(vertices,minimum,precision==='original-radius-rules'?1:0,zigzag);
       } catch(e) {showError(e.message);} finally {$('upload').value='';}
     });
-    // GLFW listens globally; canvas shortcuts must not intercept coordinate editing.
-    window.addEventListener('keydown',event=>{
-      if(document.activeElement!==canvas && ['Space','ArrowLeft','ArrowRight','KeyR','KeyC','Escape'].includes(event.code)) event.stopImmediatePropagation();
-      if(document.activeElement===canvas && ['Space','ArrowLeft','ArrowRight'].includes(event.code)) event.preventDefault();
-    },true);
     canvas.addEventListener('pointerdown',()=>canvas.focus({preventScroll:true}));
     canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();engine._lc_play(0);groups.forEach(g=>{g.disabled=true;});message(t('圖形環境已中斷，請重新整理頁面。','The graphics context was lost. Reload the page.'));clearInterval(timer);});
     finishAndRefresh(); timer=setInterval(refresh,100);
