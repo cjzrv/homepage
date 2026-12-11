@@ -12,7 +12,7 @@ async function files(directory) {
   return (await Promise.all((await readdir(directory, { withFileTypes: true })).map(entry => entry.isDirectory() ? files(path.join(directory, entry.name)) : path.join(directory, entry.name)))).flat();
 }
 let count = 0;
-for (const file of [...await files(path.join(root, 'src')), ...await files(path.join(root, 'scripts')), path.join(root, 'public/print.js'), path.join(root,'public/demos/linecover/demo.js'), path.join(root,'public/demos/linecover/random-shapes.js')]) {
+for (const file of [...await files(path.join(root, 'src')), ...await files(path.join(root, 'scripts')), path.join(root, 'public/print.js'), path.join(root, 'public/maintain/reader.js'), path.join(root,'public/demos/linecover/demo.js'), path.join(root,'public/demos/linecover/random-shapes.js')]) {
   if (!/\.m?js$/.test(file)) continue;
   const source=await readFile(file,'utf8');
   for (const match of source.matchAll(/(?:from\s+|import\s*\()['"]([^'"]+)['"]/g)) {

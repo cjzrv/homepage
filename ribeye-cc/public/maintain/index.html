@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'">
+  <meta name="author" content="Chun-Jie Zhuang">
+  <meta property="og:site_name" content="Chun-Jie Zhuang">
+  <meta name="description" content="網站維護手冊，輸入維護密碼以閱讀操作說明。">
+  <title>網站維護手冊</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/maintain/reader.css">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script type="module" src="/maintain/reader.js"></script>
+</head>
+<body>
+  <main class="container" id="main" tabindex="-1">
+    <a class="back-link" href="/">回首頁</a>
+    <h1>網站維護手冊</h1>
+    <form id="unlock">
+      <label for="password">維護密碼</label>
+      <div class="controls">
+        <input type="password" id="password" required autocomplete="current-password">
+        <button type="submit">解鎖手冊</button>
+      </div>
+    </form>
+    <noscript>請啟用 JavaScript，以便在此裝置解密手冊。</noscript>
+    <p role="status" id="status"></p>
+    <button id="lock" type="button" hidden>重新鎖定</button>
+    <article id="manual" hidden></article>
+  </main>
+</body>
+</html>

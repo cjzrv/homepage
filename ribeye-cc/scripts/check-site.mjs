@@ -23,7 +23,7 @@ for (const file of files.filter(file => file.endsWith('.html'))) {
   pages.set(route,await readFile(file,'utf8'));
 }
 const expectedRoutes = siteRoutes.flatMap(route => ['en','zh-tw'].map(lang => localUrl(route,lang)));
-assert.deepEqual(new Set(pages.keys()),new Set([...expectedRoutes,'/zh-tw/','/404.html']),'Every bilingual route, legacy Chinese homepage and custom 404 must be built');
+assert.deepEqual(new Set(pages.keys()),new Set([...expectedRoutes,'/zh-tw/','/404.html','/maintain/']),'Every bilingual route, legacy Chinese homepage and custom 404 must be built');
 assert.match(pages.get('/'), /<html lang="zh-Hant-TW">/, 'The root homepage defaults to Traditional Chinese');
 assert.match(pages.get('/'), /我是莊淳傑/, 'The root homepage contains Chinese content');
 assert.match(pages.get('/en/'), /<html lang="en">/, 'The English homepage remains available');
@@ -54,8 +54,8 @@ for (const [route,html] of pages) {
   }
   const scripts=tags(html,'script');
   const demo=route.endsWith('/projects/linecover/demo/');
-  assert.equal(scripts.length,route.endsWith('/about/')||demo?1:0,fail(route,'scripts are confined to CV and interactive demo pages'));
-  if (scripts.length) assert.equal(attr(scripts[0],'src'),demo?'/demos/linecover/demo.js':'/print.js',fail(route,'page-specific script'));
+  const scriptSrc = demo ? '/demos/linecover/demo.js' : route.endsWith('/about/') ? '/print.js' : route === '/maintain/' ? '/maintain/reader.js' : null;
+  assert.deepEqual(scripts.map(tag => attr(tag,'src')), scriptSrc ? [scriptSrc] : [], fail(route,'page-specific scripts'));
   if (demo) {
     assert.equal(attr(scripts[0],'type'),'module',fail(route,'demo module'));
     assert.ok(tags(html,'canvas').some(tag=>attr(tag,'aria-label') && attr(tag,'tabindex')==='0'),fail(route,'accessible canvas'));
@@ -83,7 +83,16 @@ for (const [route,html] of pages) {
     }
   }
   const noindex=metadata.some(tag => attr(tag,'name')==='robots' && attr(tag,'content')?.includes('noindex'));
-  if (route==='/404.html') { assert.ok(noindex,'404 must not be indexed'); continue; }
+  if (route === '/maintain/') {
+    const envelope = JSON.parse(await readFile(path.join(root, 'maintain/manual.json'), 'utf8'));
+    assert.deepEqual(Object.keys(envelope).sort(), ['ciphertext', 'iv', 'salt']);
+    assert.equal(Buffer.from(envelope.iv, 'base64').length, 12);
+    assert.equal(Buffer.from(envelope.salt, 'base64').length, 16);
+    assert.ok(Buffer.from(envelope.ciphertext, 'base64').length > 16);
+    assert.match(html, /type="password"/);
+    assert.match(html, /<article id="manual" hidden><\/article>/);
+  }
+  if (route==='/404.html' || route==='/maintain/') { assert.ok(noindex,fail(route,'must not be indexed')); continue; }
   assert.ok(!noindex,fail(route,'public content must be indexable'));
   const language=route==='/' || route.startsWith('/zh-tw/')?'zh-Hant-TW':'en';
   assert.equal(attr(tags(html,'html')[0],'lang'),language,fail(route,'document language'));
