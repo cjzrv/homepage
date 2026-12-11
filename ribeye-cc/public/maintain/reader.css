@@ -1,5 +1,117 @@
+:root {
+  --frame: #c4c8c3;
+  --light: #f3f5ed;
+  --shadow: #656f70;
+  --ink: #202d32;
+  --paper: #faf9ef;
+  --teal: #254f57;
+  --raised: var(--light) var(--shadow) var(--shadow) var(--light);
+  --inset: var(--shadow) var(--light) var(--light) var(--shadow);
+  --mono: "DejaVu Sans Mono", Consolas, monospace;
+}
+body {
+  color: var(--ink);
+  background-color: #526b70;
+  background-image: radial-gradient(#698085 .8px, transparent .9px);
+  background-size: 4px 4px;
+  font: 1rem/1.65 Arial, "Noto Sans CJK TC", sans-serif;
+}
+.workspace {
+  width: min(64rem, calc(100% - 3rem));
+  margin: 2.5rem auto;
+  padding: 5px;
+  background: var(--frame);
+  border: 2px solid;
+  border-color: var(--raised);
+  box-shadow: 4px 4px 0 #344b50;
+}
+.titlebar {
+  padding: .4rem 1rem;
+  color: white;
+  background: var(--teal);
+  border: 2px solid;
+  border-color: #8ea5a3 #18383f #18383f #8ea5a3;
+}
+.titlebar h1 {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0;
+  font: 700 1.22rem/1.5 var(--mono);
+  color: inherit;
+  letter-spacing: .07em;
+}
+.titlebar h1::after {
+  content: "";
+  flex: 1;
+  height: 7px;
+  border-block: 1px solid #86a4a6;
+  box-shadow: inset 0 2px var(--teal), inset 0 3px #86a4a6;
+}
+.toolbar, .contents { font-size: .91rem; }
+.toolbar { display: flex; gap: .45rem; align-items: center; padding: .45rem .2rem; }
+.toolbar a {
+  display: inline-block;
+  padding: .12rem .8rem;
+  color: #172929;
+  text-decoration: none;
+  border: 2px solid;
+  border-color: var(--raised);
+}
+.toolbar a:hover, .toolbar a:active { background: #d9ddd6; border-color: var(--inset); }
+.location { margin-left: auto; padding-inline: .6rem; font: .875rem var(--mono); }
+.panes { display: grid; grid-template-columns: 11rem minmax(0, 1fr); align-items: start; gap: 5px; }
+.contents, #manual { border: 2px solid; border-color: var(--inset); }
+.contents { position: sticky; top: .5rem; background: #e0e3d9; }
+.contents p {
+  margin: 0;
+  padding: .45rem .7rem;
+  color: var(--light);
+  background: #465e60;
+  font-weight: 700;
+}
+.contents ul { margin: .3rem 0; padding: 0; list-style: none; }
+.contents a { display: block; padding: .35rem .7rem; color: #203c43; text-decoration: none; }
+.contents a:hover, .contents a:focus-visible { color: white; background: var(--teal); }
+#manual { padding: clamp(1rem, 3vw, 2.4rem); background: var(--paper); }
+#manual > p { border-bottom: 1px solid #bbc2b4; padding-bottom: 1rem; }
+#manual section { scroll-margin-top: 1rem; }
+#manual h2 {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  border: 0;
+  margin: 1.5rem 0 .65rem;
+  padding: 0;
+  color: #213e44;
+  font-size: 1.16rem;
+}
+#manual h2::before { content: ""; width: .4rem; height: 1em; background: var(--teal); }
+pre, code, kbd { font-family: var(--mono); font-size: .93em; }
 pre, code { white-space: pre-wrap; overflow-wrap: anywhere; }
-table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+pre { margin: .6rem 0 .8rem; padding: .7rem .95rem; background: #1c3031; color: #d5ebcb; border: 2px solid; border-color: var(--inset); }
+kbd { border: 1px solid #a4aba3; border-bottom-width: 2px; padding: 0 .18em; }
+table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; font-size: .95rem; }
 caption { text-align: left; margin-bottom: .4rem; }
-th, td { text-align: left; vertical-align: top; padding: .4rem; border-bottom: 1px solid #ccc; }
-li + li { margin-top: .35rem; }
+th, td { text-align: left; vertical-align: top; padding: .38rem .58rem; border: 1px solid #a8b2ab; }
+th { background: #d9dfd4; }
+td:first-child { width: 37%; }
+#manual li + li { margin-top: .35rem; }
+.skip-link:focus { z-index: 2; }
+@media (max-width: 700px) {
+  .workspace { width: calc(100% - 1rem); margin: .5rem auto; padding: 3px; }
+  .panes { grid-template-columns: minmax(0, 1fr); }
+  .contents { position: static; }
+  .contents ul { display: flex; flex-wrap: wrap; padding: .2rem; margin: 0; }
+  .contents a { padding: .32rem .6rem; text-decoration: underline; }
+  #manual { padding: .9rem; }
+  th, td { padding: .3rem; }
+}
+@media print {
+  body, .workspace, #manual { color: black; background: white; }
+  .workspace, #manual, .titlebar { width: 100%; padding: 0; margin: 0; border: 0; box-shadow: none; }
+  .titlebar { color: black; background: white; }
+  .titlebar h1::after, .toolbar, .contents, .skip-link { display: none; }
+  .panes { display: block; }
+  pre { color: black; background: white; border: 1px solid #888; }
+}
