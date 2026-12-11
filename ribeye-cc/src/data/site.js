@@ -13,7 +13,10 @@ export function alternateUrl(path, language) {
 export const identity = {
     name: 'Chun-Jie Zhuang', chineseName: '莊淳傑',
     email: 'cjz89k@gmail.com', website: 'https://ribeye.cc',
-    github: [{ label: 'cjzrv', href: 'https://github.com/cjzrv' }],
+    github: [
+        { label: 'cjzrv', href: 'https://github.com/cjzrv' },
+        { label: 'ribeye0', href: 'https://github.com/ribeye0' },
+    ],
 };
 const linecoverDemoRoute = '/projects/linecover/demo/';
 const accisageThesis = {
@@ -82,6 +85,28 @@ export const projects = [
     },
 ];
 export const workTitle = (work, lang) => work.translatedTitle ? tr(work.translatedTitle, lang) : work.title;
+export const audioProjects = [
+    {
+        title: 'Ownsei', showcase: 'https://onsei.cc/#ownsei', repo: 'https://github.com/ribeye0/ownsei',
+        summary: bi('A desktop tool that transcribes Japanese audio and translates it into Chinese or English using surrounding dialogue and a project glossary. Editors can replay each line by its timestamp.',
+            '在桌面端將日語音訊轉為帶時間戳的逐字稿，再參照前後文與專案術語表翻譯成中文或英文。校對時可逐句點選回聽。'),
+    },
+    {
+        title: 'Poachicken', showcase: 'https://onsei.cc/#poachicken', repo: 'https://github.com/ribeye0/poachicken',
+        summary: bi('A C++ desktop application that uses whisper.cpp and Vulkan to generate Chinese subtitles from Japanese audio or video. It schedules batch jobs according to available memory and can resume interrupted batches.',
+            '以 C++ 整合 whisper.cpp 與 Vulkan，在本機為日語影音產生中文字幕。批次處理依可用記憶體分配工作，中斷後可接續處理剩餘檔案。'),
+    },
+    {
+        title: 'Yogurt Player', showcase: 'https://onsei.cc/#yogurt', repo: 'https://github.com/ribeye0/yogurt-player',
+        summary: bi('An Android audio player written in Kotlin. It runs Whisper on the phone to generate Japanese or Chinese subtitles offline and lets listeners tap a line to replay it.',
+            '以 Kotlin 開發 Android 音訊播放器，在手機上離線執行 Whisper，產生日文字幕或中文譯文。點選字幕即可跳回對應的音訊片段。'),
+    },
+    {
+        title: 'DLDR', showcase: 'https://onsei.cc/#dldr', repo: 'https://github.com/ribeye0/dldr',
+        summary: bi('A Rust application for managing purchased DLsite works. The command-line and desktop interfaces share a library, and concurrent downloads share a bandwidth limit and support pause and resume.',
+            '以 Rust 開發 DLsite 已購作品管理工具，讓命令列與桌面介面共用作品庫。多個下載任務共用頻寬上限，並支援暫停與續傳。'),
+    },
+];
 export const researchGroups = [
     { status: 'manuscript', title: bi('Graduate research', '碩士研究') },
     { status: 'published', title: bi('Undergraduate research', '大學專題研究') },

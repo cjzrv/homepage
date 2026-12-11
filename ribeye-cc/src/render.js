@@ -1,4 +1,4 @@
-import { identity, research, projects, researchGroups, localUrl, workTitle, tr } from './data/site.js';
+import { identity, research, projects, audioProjects, researchGroups, localUrl, workTitle, tr } from './data/site.js';
 import { profile } from './data/profile.js';
 import { escapeHtml as e, link } from './html.js';
 import { layout } from './layout.js';
@@ -70,11 +70,26 @@ function technicalSkillsSection(lang) {
       <p>${e(tr(profile.linuxExperience, lang))}</p>`);
 }
 
+function audioProjectEntry(project, lang) {
+  return `<li class="entry">
+    <p class="entry-citation">${link(project.showcase, project.title, 'class="entry-title"')}</p>
+    <p class="entry-summary">${e(tr(project.summary, lang))}</p>
+    <p class="entry-links">${link(project.repo, lang === 'zh-tw' ? 'GitHub 原始碼' : 'Source on GitHub')}</p>
+  </li>`;
+}
+
+function softwareProjectList(lang) {
+  return list([
+    ...projects.map(work => workEntry(work, lang)),
+    ...audioProjects.map(project => audioProjectEntry(project, lang)),
+  ]);
+}
+
 export function homePage(lang) {
   const zh = lang === 'zh-tw';
   const body = `<section class="home-intro">${profile.introduction.map(text => `<p>${e(tr(text, lang))}</p>`).join('')}</section>
     ${section(zh ? '研究與論文' : 'Research and publications', `${researchEntries(lang)}<p class="small">${link(localUrl('/research', lang), zh ? '研究成果與實驗詳情' : 'Research details and experimental results')}</p>`)}
-    ${section(zh ? '軟體作品' : 'Software', list(projects.map(work => workEntry(work, lang))))}
+    ${section(zh ? '軟體作品' : 'Software', softwareProjectList(lang) + link(localUrl('/projects', lang), zh ? '所有軟體專案' : 'All software projects'))}
     ${technicalSkillsSection(lang)}
     ${section(zh ? '學歷' : 'Education', `<ul class="simple-timeline">${profile.education.map(item => `<li><span class="date">${e(item.period)}</span> <strong>${e(tr(item.institution, lang))}</strong>${tr(item.shortDegree, lang) ? ` — ${e(tr(item.shortDegree, lang))}` : ''}</li>`).join('')}</ul>
       <p><span class="toeic-score" lang="en">TOEIC Listening &amp; Reading: <strong>${e(profile.toeic)}</strong>.</span> <span class="small">${link(localUrl('/about', lang), zh ? '完整履歷' : 'Full CV')}</span></p>`)}
@@ -88,10 +103,10 @@ export function listingPage(lang, category) {
   const title = isResearch ? (zh ? '研究與論文' : 'Research and publications') : (zh ? '軟體專案' : 'Software projects');
   const description = isResearch
     ? (zh ? `${identity.chineseName}的已刊登論文與碩士研究：PCB 銅面覆蓋法，以及視覺語言模型的事故影片時空定位。` : `Published work and graduate research by ${identity.name}, spanning PCB coverage algorithms and vision-language models for accident video grounding.`)
-    : (zh ? `${identity.chineseName}的公開軟體專案：linecover 幾何演算法實作與網頁互動展示。` : `Software by ${identity.name}: linecover geometry algorithms and an interactive web demonstration.`);
+    : (zh ? '幾何覆蓋演算法、離線語音轉錄與翻譯，以及桌面與行動裝置上的音訊工具。' : 'Geometric coverage algorithms, offline speech transcription and translation, and audio tools for desktop and mobile.');
   return layout({ lang, current: category, route: `/${category}`, title, description }, `
     <div class="page-intro"><h1>${e(title)}</h1><p>${e(description)}</p></div>
-    ${isResearch ? researchEntries(lang, 'h2') : list(projects.map(work => workEntry(work, lang)))}`);
+    ${isResearch ? researchEntries(lang, 'h2') : softwareProjectList(lang)}`);
 }
 
 export function aboutPage(lang) {
@@ -109,6 +124,7 @@ export function aboutPage(lang) {
       <li><strong>${e(workTitle(pcb, lang))}</strong> (${e(pcb.year)}). ${e(zh ? `${tr(pcb.publication.venue, lang)}，${pcb.publication.volume}，${pcb.publication.pages} 頁。` : `${tr(pcb.publication.venue, lang)}, ${pcb.publication.volume}, pp. ${pcb.publication.pages}.`)} ${link(detailsUrl(pcb, lang), zh ? '[詳情]' : '[details]')} ${demoLink(pcb, lang)}</li>
     </ul>`)}
     ${technicalSkillsSection(lang)}
+    ${section(zh ? '個人軟體專案' : 'Independent software projects', list(audioProjects.map(project => audioProjectEntry(project, lang))) + link('https://onsei.cc/', zh ? '音聲工具集展示網站（onsei.cc）' : 'Audio software portfolio (onsei.cc)'))}
     ${section(zh ? '英語能力' : 'English proficiency', `<p>TOEIC Listening &amp; Reading: <strong>${e(profile.toeic)}</strong>.</p>`)}
     ${section(zh ? '聯絡方式' : 'Contact', `<p>Email: ${emailLink()}<br>GitHub: ${identity.github.map(item => link(item.href, item.label)).join(', ')}</p>`)}`;
   return layout({ lang, current: 'about', route: '/about', title, description, print: true }, body);
