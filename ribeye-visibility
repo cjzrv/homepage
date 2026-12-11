@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd -- "$(dirname -- "$0")"
+config=ribeye-cc/portfolio-visibility.json
+usage() {
+  echo '用法：./ribeye-visibility [hide|show] [--publish]'
+  echo '預設在本機隱藏。加上 --publish 會推送 main 並觸發正式站部署。'
+}
+
+if [[ ${1:-} == --help ]]; then usage; exit 0; fi
+mode=${1:-hide}
+if [[ $mode != hide && $mode != show ]] || (( $# > 2 )) || [[ -n ${2:-} && $2 != --publish ]]; then
+  usage >&2
+  exit 2
+fi
+
+# Serialize changes to the setting and builds from simultaneous invocations.
+exec 9>"$(git rev-parse --git-path portfolio-visibility.lock)"
+flock 9
+if [[ ${2:-} == --publish ]]; then
+  if [[ $(git branch --show-current) != main ]]; then
+    echo '正式站從 main 發布。請在 main 執行。' >&2
+    exit 1
+  fi
+  git ls-files --error-unmatch -- "$config" >/dev/null
+  git fetch origin main
+  if ! git merge-base --is-ancestor FETCH_HEAD HEAD; then
+    echo '請先整合遠端 main 的更新，再重新執行。' >&2
+    exit 1
+  fi
+fi
+
+if [[ $(<"$config") != "\"$mode\"" ]]; then
+  temp=$(mktemp "${config}.XXXXXX")
+  trap 'rm -f -- "$temp"' EXIT
+  printf '"%s"\n' "$mode" > "$temp"
+  chmod --reference="$config" "$temp"
+  mv -- "$temp" "$config"
+fi
+npm --prefix ribeye-cc run verify
+if [[ -d ribeye-cc/static-preview ]]; then
+  npm --prefix ribeye-cc run preview:static
+fi
+
+if [[ ${2:-} == --publish ]]; then
+  if ! git diff --quiet HEAD -- "$config"; then
+    git commit --only -m "Set audio portfolio visibility to $mode" -- "$config"
+  fi
+  git push origin HEAD:refs/heads/main
+  echo 'main 已同步。GitHub Pages 的部署紀錄：https://github.com/cjzrv/homepage/actions/workflows/pages.yml'
+else
+  echo "本機網站模式：$mode。"
+fi

@@ -1,4 +1,8 @@
 /** Shared bilingual identity, research and software records. */
+import visibility from '../../portfolio-visibility.json' with { type: 'json' };
+
+if (!['show', 'hide'].includes(visibility)) throw new Error('Invalid portfolio visibility');
+export const showAudioPortfolio = visibility === 'show';
 export const bi = (en, zh) => ({ en, 'zh-tw': zh });
 export const tr = (t, language) => t[language];
 export function localUrl(path, language) {
@@ -15,7 +19,7 @@ export const identity = {
     email: 'cjz89k@gmail.com', website: 'https://ribeye.cc',
     github: [
         { label: 'cjzrv', href: 'https://github.com/cjzrv' },
-        { label: 'ribeye0', href: 'https://github.com/ribeye0' },
+        ...(showAudioPortfolio ? [{ label: 'ribeye0', href: 'https://github.com/ribeye0' }] : []),
     ],
 };
 const linecoverDemoRoute = '/projects/linecover/demo/';
@@ -85,7 +89,7 @@ export const projects = [
     },
 ];
 export const workTitle = (work, lang) => work.translatedTitle ? tr(work.translatedTitle, lang) : work.title;
-export const audioProjects = [
+export const audioProjects = showAudioPortfolio ? [
     {
         title: 'Ownsei', showcase: 'https://onsei.cc/#ownsei', repo: 'https://github.com/ribeye0/ownsei',
         summary: bi('A desktop tool that transcribes Japanese audio and translates it into Chinese or English using surrounding dialogue and a project glossary. Editors can replay each line by its timestamp.',
@@ -106,7 +110,7 @@ export const audioProjects = [
         summary: bi('A Rust application for managing purchased DLsite works. The command-line and desktop interfaces share a library, and concurrent downloads share a bandwidth limit and support pause and resume.',
             '以 Rust 開發 DLsite 已購作品管理工具，讓命令列與桌面介面共用作品庫。多個下載任務共用頻寬上限，並支援暫停與續傳。'),
     },
-];
+] : [];
 export const researchGroups = [
     { status: 'manuscript', title: bi('Graduate research', '碩士研究') },
     { status: 'published', title: bi('Undergraduate research', '大學專題研究') },

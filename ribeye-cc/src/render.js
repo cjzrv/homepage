@@ -103,6 +103,7 @@ export function listingPage(lang, category) {
   const title = isResearch ? (zh ? '研究與論文' : 'Research and publications') : (zh ? '軟體專案' : 'Software projects');
   const description = isResearch
     ? (zh ? `${identity.chineseName}的已刊登論文與碩士研究：PCB 銅面覆蓋法，以及視覺語言模型的事故影片時空定位。` : `Published work and graduate research by ${identity.name}, spanning PCB coverage algorithms and vision-language models for accident video grounding.`)
+    : !audioProjects.length ? (zh ? 'PCB 銅面覆蓋演算法的實作與互動展示。' : 'PCB coverage algorithms and an interactive demonstration.')
     : (zh ? '幾何覆蓋演算法、離線語音轉錄與翻譯，以及桌面與行動裝置上的音訊工具。' : 'Geometric coverage algorithms, offline speech transcription and translation, and audio tools for desktop and mobile.');
   return layout({ lang, current: category, route: `/${category}`, title, description }, `
     <div class="page-intro"><h1>${e(title)}</h1><p>${e(description)}</p></div>
@@ -124,7 +125,7 @@ export function aboutPage(lang) {
       <li><strong>${e(workTitle(pcb, lang))}</strong> (${e(pcb.year)}). ${e(zh ? `${tr(pcb.publication.venue, lang)}，${pcb.publication.volume}，${pcb.publication.pages} 頁。` : `${tr(pcb.publication.venue, lang)}, ${pcb.publication.volume}, pp. ${pcb.publication.pages}.`)} ${link(detailsUrl(pcb, lang), zh ? '[詳情]' : '[details]')} ${demoLink(pcb, lang)}</li>
     </ul>`)}
     ${technicalSkillsSection(lang)}
-    ${section(zh ? '個人軟體專案' : 'Independent software projects', list(audioProjects.map(project => audioProjectEntry(project, lang))) + link('https://onsei.cc/', zh ? '音聲工具集展示網站（onsei.cc）' : 'Audio software portfolio (onsei.cc)'))}
+    ${audioProjects.length ? section(zh ? '個人軟體專案' : 'Independent software projects', list(audioProjects.map(project => audioProjectEntry(project, lang))) + link('https://onsei.cc/', zh ? '音聲工具集展示網站（onsei.cc）' : 'Audio software portfolio (onsei.cc)')) : ''}
     ${section(zh ? '英語能力' : 'English proficiency', `<p>TOEIC Listening &amp; Reading: <strong>${e(profile.toeic)}</strong>.</p>`)}
     ${section(zh ? '聯絡方式' : 'Contact', `<p>Email: ${emailLink()}<br>GitHub: ${identity.github.map(item => link(item.href, item.label)).join(', ')}</p>`)}`;
   return layout({ lang, current: 'about', route: '/about', title, description, print: true }, body);

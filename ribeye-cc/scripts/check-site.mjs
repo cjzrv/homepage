@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { siteRoutes, localUrl } from '../src/data/site.js';
+import { siteRoutes, localUrl, showAudioPortfolio } from '../src/data/site.js';
 
 const root = fileURLToPath(new URL('../dist/', import.meta.url));
 const origin = 'https://ribeye.cc';
@@ -30,6 +30,9 @@ assert.match(pages.get('/en/'), /<html lang="en">/, 'The English homepage remain
 assert.match(pages.get('/en/'), /I am Chun-Jie Zhuang/, 'The English homepage contains English content');
 const fail = (route,message) => `${route}: ${message}`;
 for (const [route,html] of pages) {
+  if (!showAudioPortfolio) {
+    assert.doesNotMatch(html, /ribeye0|onsei\.cc|Ownsei|Poachicken|Yogurt Player|DLDR|>ribeye\.cc</i, fail(route,'hidden portfolio data'));
+  }
   assert.ok(!/data-astro|\/_astro\//.test(html),fail(route,'no framework runtime or generated framework assets'));
   assert.equal((html.match(/<h1\b/g)||[]).length,1,fail(route,'exactly one h1'));
   assert.match(html,/<title>[^<]+<\/title>/,fail(route,'page title'));

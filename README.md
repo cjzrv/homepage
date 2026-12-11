@@ -20,3 +20,11 @@ npm run preview
 - [linecover：C++／raylib／WebAssembly 演算法與視覺化](linecover/README.md)
 
 Git 儲存庫根目錄為本資料夾；`.github/workflows/pages.yml` 會建置 `ribeye-cc/` 並只部署 `ribeye-cc/dist/`。`academic-home/` 是保留在本機的舊草稿，已由 `.gitignore` 排除。
+
+## 切換音聲作品的顯示狀態
+
+在儲存庫根目錄執行 `./ribeye-visibility hide` 可隱藏本機網站上的 ribeye0 帳號、四項音聲作品與 onsei.cc 連結。`./ribeye-visibility show` 可還原。設定保存在 `ribeye-cc/portfolio-visibility.json`，後續建置會沿用。
+
+若要同步正式站，執行 `./ribeye-visibility hide --publish` 或 `./ribeye-visibility show --publish`。腳本會驗證網站、只提交顯示設定，並推送本機 main 至 origin，包含 main 上既有的待推送提交。發布狀態可在 GitHub Pages 部署紀錄查看。
+
+開關控制網站產生的頁面，包含履歷列印版。網站位址仍為 ribeye.cc；公開儲存庫、Git 歷史及搜尋引擎先前保存的內容仍可查閱。

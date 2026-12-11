@@ -1,4 +1,4 @@
-import { identity, localUrl, alternateUrl } from './data/site.js';
+import { identity, showAudioPortfolio, localUrl, alternateUrl } from './data/site.js';
 import { escapeHtml as e, link } from './html.js';
 
 /** Only the common document shell; article content is supplied by the page renderer. */
@@ -62,7 +62,7 @@ export function layout({ lang, title, description, current = 'home', route = '/'
     </nav>
   </header>
   <main class="container" id="main" tabindex="-1">${content}</main>
-  <footer class="site-footer container"><div class="footer-inner"><span>© ${new Date().getFullYear()} ${e(identity.name)} · ${link(localUrl('/', lang), 'ribeye.cc')}</span></div></footer>
+  <footer class="site-footer container"><div class="footer-inner"><span>© ${new Date().getFullYear()} ${e(identity.name)} · ${link(localUrl('/', lang), showAudioPortfolio ? 'ribeye.cc' : navigation[0][1])}</span></div></footer>
 </body>
 </html>\n`;
 }
